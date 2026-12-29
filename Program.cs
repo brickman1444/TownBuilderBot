@@ -122,7 +122,7 @@ namespace TownBuilderBot
             Point oldQuestionMarkLocation = GetGridCoordinates(oldGrid, gridWidth, QuestionMark);
             string winningEmoji = GetPollWinningElement(poll, rand);
 
-            string tickedGrid = TickGridElements(oldGrid, gridWidth);
+            string tickedGrid = TickGridElements(oldGrid, gridWidth, rand);
 
             string newGridWithoutQuestionMark = ReplaceElement(tickedGrid, gridWidth, oldQuestionMarkLocation, winningEmoji);
 
@@ -133,7 +133,8 @@ namespace TownBuilderBot
             return ReplaceElement(newGridWithoutQuestionMark, gridWidth, newTargetLocation, QuestionMark);
         }
 
-        public static string TickGridElements(string grid, int gridWidth) {
+        public static string TickGridElements(string grid, int gridWidth, Random rand = null) {
+            rand ??= Random.Shared;
             grid = NormalizeEmojiRepresentation(grid);
             foreach (EmojiIndex.EmojiData elementData in EmojiIndex.All) {
                 if (elementData.TickFunction == null) {
@@ -146,7 +147,8 @@ namespace TownBuilderBot
                         System.Globalization.StringInfo stringInfo = new System.Globalization.StringInfo(grid);
                         string element = stringInfo.SubstringByTextElements(index, 1);
 
-                        if (element == elementData.Emoji) {
+                        if (element == elementData.Emoji &&
+                            (elementData.TickChancePercent == 100 || rand.Next(100) < elementData.TickChancePercent)) {
                             grid = elementData.TickFunction(grid, gridWidth, new Point(){X = x, Y = y});
                         }
                     }

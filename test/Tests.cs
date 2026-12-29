@@ -695,6 +695,36 @@ namespace TownBuilderBot
             StringEqual(expected, actual);
         }
 
+        private class CastleRolls(params int[] rolls) : Random
+        {
+            private readonly Queue<int> remaining = new(rolls);
+
+            public override int Next(int maxValue) => maxValue == 100 ? remaining.Dequeue() : 0;
+        }
+
+        [Theory]
+        [InlineData("🏰")]
+        [InlineData("🏯")]
+        public static void Castles_RollIndependentlyForMagesEachDay(string castle)
+        {
+            var status = new Mastonet.Entities.Status { Content = $"❓{castle}\n🌳{castle}" };
+
+            // Rolls 0, 1 and 2 attract a mage. The next roll leaves the castle in place.
+            var post = Program.MakeNormalPost(status, 2, new CastleRolls(2, 3));
+
+            Assert.Equal(Program.NormalizeEmojiRepresentation("🧙"),
+                Program.GetElement(post.body, 2, new Program.Point { X = 1, Y = 0 }));
+            Assert.Equal(Program.NormalizeEmojiRepresentation(castle),
+                Program.GetElement(post.body, 2, new Program.Point { X = 1, Y = 1 }));
+        }
+
+        [Fact]
+        public static void Mages_AreNotPollOptions()
+        {
+            var mage = EmojiIndex.GetData(Program.NormalizeEmojiRepresentation("🧙"));
+            Assert.Equal(EmojiIndex.Zone.None, mage.Zone);
+        }
+
         [Fact]
         public void SatelliteDishes_SpawnAlien()
         {

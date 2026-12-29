@@ -37,6 +37,7 @@ namespace TownBuilderBot
             public readonly Flags Flags;
 
             public TickFunctionType TickFunction;
+            public int TickChancePercent { get; init; } = 100;
 
             public EmojiData(Emoji.UnicodeString InEmoji, string InName, Zone InZone, Flags InFlags, TickFunctionType InTickFunction = null)
             {
@@ -55,7 +56,8 @@ namespace TownBuilderBot
         public static EmojiData[] All = new EmojiData[] {
             new(Emoji.PlaceBuilding.Bank, "Bank", Zone.Commercial, Flags.Flammable),
             new(Emoji.PlaceBuilding.Building, "Classical Building", Zone.Tourism, Flags.Flammable|Flags.SpawnDragon),
-            new(Emoji.PlaceBuilding.Castle, "Castle", Zone.Tourism, Flags.Flammable|Flags.SpawnDragon),
+            new(Emoji.PlaceBuilding.Castle, "Castle", Zone.Tourism, Flags.Flammable|Flags.SpawnDragon,
+                MakeReplaceTickFunction(Emoji.PersonFantasy.Mage)) { TickChancePercent = 3 },
             new(Emoji.PlaceBuilding.ConvenienceStore, "Convenience Store", Zone.Commercial, Flags.Flammable),
             new(Emoji.PlaceBuilding.DepartmentStore, "Department Store", Zone.Commercial, Flags.Flammable),
             new(Emoji.PlaceBuilding.DerelictHouse, "Derelict House", Zone.Residential, Flags.Flammable),
@@ -65,7 +67,8 @@ namespace TownBuilderBot
             new(Emoji.PlaceBuilding.House, "House", Zone.Residential, Flags.Flammable),
             new(Emoji.PlaceBuilding.Houses, "Houses", Zone.Residential, Flags.Flammable),
             new(Emoji.PlaceBuilding.HouseWithGarden, "House With Garden", Zone.Residential, Flags.Flammable),
-            new(Emoji.PlaceBuilding.JapaneseCastle, "Castle", Zone.Tourism, Flags.Flammable|Flags.SpawnDragon),
+            new(Emoji.PlaceBuilding.JapaneseCastle, "Castle", Zone.Tourism, Flags.Flammable|Flags.SpawnDragon,
+                MakeReplaceTickFunction(Emoji.PersonFantasy.Mage)) { TickChancePercent = 3 },
             new(Emoji.PlaceBuilding.JapanesePostOffice, "Post Office", Zone.Commercial, Flags.Flammable),
             new(Emoji.PlaceBuilding.LoveHotel, "Love Hotel", Zone.Commercial, Flags.Flammable),
             new(Emoji.PlaceBuilding.Office, "Office", Zone.Commercial, Flags.Flammable),
@@ -108,6 +111,7 @@ namespace TownBuilderBot
             new(Emoji.PlaceGeographic.Volcano, "Volcano", Zone.Natural, Flags.SpawnDragon, TickVolcano),
 
             new(Emoji.TransportAir.FlyingSaucer, "Flying Saucer", Zone.None, Flags.None),
+            new(Emoji.PersonFantasy.Mage, "Mage", Zone.None, Flags.None),
 
             new(Emoji.AnimalBird.Eagle, "Eagle", Zone.None, Flags.Flammable),
             new(Emoji.AnimalBird.Bird, "Bird", Zone.None, Flags.Flammable, MakeReplaceTickFunction(Emoji.AnimalBird.Eagle)),
